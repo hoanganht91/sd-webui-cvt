@@ -3,14 +3,17 @@ from enum import Enum, unique
 import time
 from helper.logging import Logger
 from modules.api import api
+import threading
+
 logger = Logger("CVT")
+lock = threading.Lock()
 
 @unique
 class CvtStatus(Enum):
-    Pending = "Pending"
-    Active = "Active"
-    Completed = "Completed"
-    Failed = "Failed"
+    Pending = "pending"
+    Active = "active"
+    Completed = "completed"
+    Failed = "failed"
 
 tasks_info = {}
 
@@ -22,29 +25,40 @@ def add_task(id_job):
         
     tasks_info[id_job] = {
         "status": CvtStatus.Pending,
+        "cancelled": False,
         "progress": 0,
         "result": None,
         "start_time": None,
         "end_time": None
     }
 
-def update_task(task_id, status=None, progress=0, result=None):
-    if task_id not in tasks_info:
-        logger.error(f"Task {task_id} not found")
-        return
-    if status:
-        tasks_info[task_id]["status"] = status
-    if progress:
-        tasks_info[task_id]["progress"] = progress
-    if result:
-        tasks_info[task_id]["result"] = result
-    if status == CvtStatus.Active:
-        tasks_info[task_id]["start_time"] = time.time()
-    elif status == CvtStatus.Completed or status == CvtStatus.Failed:
-        tasks_info[task_id]["end_time"] = time.time()
+def update_task(task_id, status=None, progress=-1, cancelled=False, result=None):
+    with lock:
+        if task_id not in tasks_info:
+            logger.error(f"Task {task_id} not found")
+            return
+        if status is not None:
+            tasks_info[task_id]["status"] = status
+        if progress >= 0:
+            tasks_info[task_id]["progress"] = progress
+        if result is not None:
+            tasks_info[task_id]["result"] = result
+        if status == CvtStatus.Active:
+            tasks_info[task_id]["start_time"] = time.time()
+        elif status == CvtStatus.Completed or status == CvtStatus.Failed:
+            tasks_info[task_id]["end_time"] = time.time()
+        if cancelled:
+            tasks_info[task_id]["cancelled"] = True
 
 def get_task(task_id):
     if task_id not in tasks_info:
         logger.error(f"Task {task_id} not found")
         return None
     return tasks_info[task_id]
+
+def cancel_task(task_id):
+    update_task(task_id, cancelled=True)
+    return get_task(task_id)
+
+def is_task_cancelled(task_id):
+    return get_task(task_id)["cancelled"] == True

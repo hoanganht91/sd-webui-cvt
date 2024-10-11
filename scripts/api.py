@@ -195,11 +195,18 @@ def cvt_api(_: gr.Blocks, app: FastAPI):
             "task_id" : task_id,
         }
     
-    @app.get("/sdapi/v2/cvt/task/{task_id}")
+    @app.get("/sdapi/v2/cvt/progress/{task_id}")
     def cvtGetTask(
         task_id: str
     ):
         task = progress.get_task(task_id)
+        return task
+
+    @app.get("/sdapi/v2/cvt/cancel/{task_id}")
+    def cvtCancelTask(
+        task_id: str
+    ):
+        task = progress.cancel_task(task_id)
         return task
 
 try:
