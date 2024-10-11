@@ -145,7 +145,7 @@ def cvt_api(_: gr.Blocks, app: FastAPI):
                         "error": "mask_type is required if mask_image is not provided"
                     }
                 (mask_image, _) = cvt_tryon.auto_mask_generate(mask_generator, model_image, data.mask_type)
-            progress.update_task(task_id, progress.CvtStatus.Active)
+            progress.update_task(task_id, progress.CvtStatus.Processing)
             result_image = cvt_tryon.tryon_generate(pipe, model_image, cloth_image, mask_image, task_id=task_id, **data.params)
             
             # paste cloth image to result image with mask inverted
@@ -157,7 +157,7 @@ def cvt_api(_: gr.Blocks, app: FastAPI):
                 api.encode_pil_to_base64(result_image),
                 api.encode_pil_to_base64(mask_image),
             ]
-            progress.update_task(task_id, progress.CvtStatus.Completed, 1.0, result=result)
+            progress.update_task(task_id, progress.CvtStatus.Finished, 1.0, result=result)
             return result
         except Exception as e:
             logger.error(f"Error: {e}")

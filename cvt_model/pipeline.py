@@ -157,7 +157,7 @@ class CvtPipeline:
             for i, t in enumerate(timesteps):
                 if progress.is_task_cancelled(task_id):
                     return None
-                progress.update_task(task_id, None, i/num_inference_steps)
+                progress.update_task(task_id, progress=i/num_inference_steps)
                 # expand the latents if we are doing classifier free guidance
                 non_inpainting_latent_model_input = (torch.cat([latents] * 2) if do_classifier_free_guidance else latents)
                 non_inpainting_latent_model_input = self.noise_scheduler.scale_model_input(non_inpainting_latent_model_input, t)

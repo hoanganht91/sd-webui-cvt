@@ -10,10 +10,10 @@ lock = threading.Lock()
 
 @unique
 class CvtStatus(Enum):
-    Pending = "pending"
-    Active = "active"
-    Completed = "completed"
-    Failed = "failed"
+    Queued = "Queued"
+    Processing = "Processing"
+    Finished = "Finished"
+    Failed = "Failed"
 
 tasks_info = {}
 
@@ -24,7 +24,7 @@ def add_task(id_job):
         tasks_info.pop(list(tasks_info.keys())[0])
         
     tasks_info[id_job] = {
-        "status": CvtStatus.Pending,
+        "status": CvtStatus.Queued,
         "cancelled": False,
         "progress": 0,
         "result": None,
@@ -43,9 +43,9 @@ def update_task(task_id, status=None, progress=-1, cancelled=False, result=None)
             tasks_info[task_id]["progress"] = progress
         if result is not None:
             tasks_info[task_id]["result"] = result
-        if status == CvtStatus.Active:
+        if status == CvtStatus.Processing:
             tasks_info[task_id]["start_time"] = time.time()
-        elif status == CvtStatus.Completed or status == CvtStatus.Failed:
+        elif status == CvtStatus.Finished or status == CvtStatus.Failed:
             tasks_info[task_id]["end_time"] = time.time()
         if cancelled:
             tasks_info[task_id]["cancelled"] = True
