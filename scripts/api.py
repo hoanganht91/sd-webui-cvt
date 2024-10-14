@@ -138,7 +138,8 @@ def cvt_api(_: gr.Blocks, app: FastAPI):
             cloth_image = cloth_image.resize((new_width, new_height))
 
             if data.mask_image:
-                mask_image = api.decode_base64_to_image(data.mask_image)
+                mask_image = api.decode_base64_to_image(data.mask_image).convert("L")
+                mask_image = mask_image.resize((new_width, new_height))
             else:
                 if not data.mask_type:
                     return {
@@ -147,6 +148,8 @@ def cvt_api(_: gr.Blocks, app: FastAPI):
                 (mask_image, _) = cvt_tryon.auto_mask_generate(mask_generator, model_image, data.mask_type)
             progress.update_task(task_id, progress.CvtStatus.Processing)
             result_image = cvt_tryon.tryon_generate(pipe, model_image, cloth_image, mask_image, task_id=task_id, **data.params)
+            
+            print("mask_image info:", mask_image.size, mask_image.mode)
             
             # paste cloth image to result image with mask inverted
             inverted_mask = ImageOps.invert(mask_image)
