@@ -17,7 +17,7 @@ class CvtStatus(Enum):
 
 tasks_info = {}
 
-def add_task(id_job):
+def add_task(id_job, params = None):
     if id_job in tasks_info:
         logger.warning(f"Task {id_job} already exists")
     if len(tasks_info) > 100:
@@ -28,6 +28,7 @@ def add_task(id_job):
         "cancelled": False,
         "progress": 0,
         "result": None,
+        "inputsinfo": params,
         "start_time": None,
         "end_time": None
     }

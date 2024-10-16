@@ -128,7 +128,7 @@ def cvt_api(_: gr.Blocks, app: FastAPI):
         task_id=None
     ):
         try:
-            progress.add_task(task_id)
+            progress.add_task(task_id, data.params)
             model_image = api.decode_base64_to_image(data.model_image)
             cloth_image = api.decode_base64_to_image(data.cloth_image)
             width, height = model_image.size
